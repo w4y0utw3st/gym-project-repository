@@ -22,6 +22,9 @@ model User {
   followers Follow[] @relation("Followers")
   following Follow[] @relation("Following")
   sessions  Session[]
+  
+  hostedWorkouts Workout[]            @relation("HostedWorkouts")
+  joinedWorkouts WorkoutParticipant[] @relation("JoinedWorkouts")
 
   @@map("users")
 }
@@ -51,4 +54,46 @@ model Follow {
   @@id([followerId, followingId])
   @@index([followingId])
   @@map("follows")
+}
+
+enum MuscleGroup {
+  CHEST
+  BACK
+  LEGS
+  ARMS
+  SHOULDERS
+  CORE
+  CARDIO
+  FULL_BODY
+}
+
+model Workout {
+  id          String      @id @default(uuid()) @db.Uuid
+  hostId      String      @db.Uuid
+  title       String
+  muscleGroup MuscleGroup
+  startsAt    DateTime
+  location    String      @default("CoRec")
+  capacity    Int
+  description String?
+  createdAt   DateTime    @default(now())
+
+  host         User                 @relation("HostedWorkouts", fields: [hostId], references: [id], onDelete: Cascade)
+  participants WorkoutParticipant[]
+
+  @@index([startsAt])
+  @@map("workouts")
+}
+
+model WorkoutParticipant {
+  workoutId String   @db.Uuid
+  userId    String   @db.Uuid
+  joinedAt  DateTime @default(now())
+
+  workout Workout @relation(fields: [workoutId], references: [id], onDelete: Cascade)
+  user    User    @relation("JoinedWorkouts", fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([workoutId, userId])
+  @@index([userId])
+  @@map("workout_participants")
 }
