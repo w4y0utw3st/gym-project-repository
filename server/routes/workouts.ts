@@ -6,6 +6,7 @@ import {
   createWorkout,
   joinWorkout,
   leaveWorkout,
+  cancelWorkout,
 } from "../services/workoutService";
 
 export const workoutsRouter = Router();
@@ -13,6 +14,12 @@ export const workoutsRouter = Router();
 // GET /api/workouts
 workoutsRouter.get("/", async (_req, res) => {
   res.json({ workouts: await listUpcomingWorkouts() });
+});
+
+workoutsRouter.delete<{ id: string }>("/:id", requireAuth, async (req, res) => {
+  const deleted = await cancelWorkout(req.params.id, res.locals.userId);
+  if (!deleted) return res.status(404).json({ error: "Workout not found, or you are not the host" });
+  res.json({ ok: true });
 });
 
 // POST /api/workouts

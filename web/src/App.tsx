@@ -1,5 +1,7 @@
 import { FormEvent, useEffect, useState } from "react";
 import "./App.css";
+import Home from "./Home";
+import BoardPage from "./BoardPage";
 
 type PublicUser = {
   id: string;
@@ -32,6 +34,7 @@ export default function App() {
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [view, setView] = useState<"home" | "board">("home");
 
   useEffect(() => {
     request<{ user: PublicUser }>("/api/auth/me")
@@ -86,31 +89,18 @@ export default function App() {
   }
 
   if (user) {
-    return (
-      <main className="shell">
-        <section className="card">
-          <p className="eyebrow">Signed in</p>
-          <h1>{user.fullName}</h1>
-          <dl>
-            <div>
-              <dt>Email</dt>
-              <dd>{user.email}</dd>
-            </div>
-            <div>
-              <dt>User ID</dt>
-              <dd>{user.id}</dd>
-            </div>
-            <div>
-              <dt>Created</dt>
-              <dd>{new Date(user.createdAt).toLocaleString()}</dd>
-            </div>
-          </dl>
-          {error ? <p className="error">{error}</p> : null}
-          <button type="button" onClick={onLogout} disabled={submitting}>
-            {submitting ? "Signing out…" : "Sign out"}
-          </button>
-        </section>
-      </main>
+    return view === "board" ? (
+      <BoardPage
+        user={user}
+        onLogout={onLogout}
+        onNavigate={(destination) => { if (destination === "home") setView("home"); }}
+      />
+    ) : (
+      <Home
+        user={user}
+        onLogout={onLogout}
+        onNavigate={(destination) => { if (destination === "board") setView("board"); }}
+      />
     );
   }
 

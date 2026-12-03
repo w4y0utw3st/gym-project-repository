@@ -60,3 +60,10 @@ export async function leaveWorkout(workoutId: string, userId: string) {
     where: { workoutId_userId: { workoutId, userId } },
   });
 }
+
+
+export async function cancelWorkout(workoutId: string, userId: string) {
+  // Matching on hostId means only the host can delete; participants cascade-delete
+  const result = await prisma.workout.deleteMany({ where: { id: workoutId, hostId: userId } });
+  return result.count > 0;
+}
