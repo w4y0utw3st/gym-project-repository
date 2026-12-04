@@ -204,7 +204,7 @@ function WorkoutCard({
   )
 }
 
-function CreateWorkoutModal({ onClose, onSubmit }: { onClose: () => void; onSubmit: (input: CreateWorkoutInput) => void }) {
+export function CreateWorkoutModal({ onClose, onSubmit }: { onClose: () => void; onSubmit: (input: CreateWorkoutInput) => void }) {
   const now = new Date()
   now.setHours(now.getHours() + 1, 0, 0, 0)
   const [muscleGroup, setMuscleGroup] = useState<MuscleGroup>("CHEST")
@@ -290,7 +290,7 @@ export default function Board({ currentUser, workouts, loading, error, onJoin, o
           <button type="button" onClick={() => onNavigate("home")}><Icon name="home" /><span>Home</span></button>
           <button className="active" type="button"><Icon name="board" /><span>Board</span><kbd>B</kbd></button>
           <button type="button" onClick={() => setModalOpen(true)}><Icon name="plus" /><span>Create Workout</span></button>
-          <button type="button" onClick={showComingSoon}><Icon name="user" /><span>Profile</span></button>
+          <button type="button" onClick={() => onNavigate("profile")}><Icon name="user" /><span>Profile</span></button>
           <button type="button" onClick={showComingSoon}><Icon name="settings" /><span>Settings</span></button>
         </nav>
         <div className="lift-card"><span><Icon name="dumbbell" size={22} /></span><h3>Ready to lift?</h3><p>Post a workout and find your crew.</p><button type="button" onClick={() => setModalOpen(true)}>Create workout</button></div>

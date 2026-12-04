@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import Board, { type CreateWorkoutInput, type Workout } from "./Board";
 
 type Props = {
-  user: { id: string; fullName: string; email: string };
+  user: { id: string; fullName: string; email: string; profilePicUrl?: string | null };
   onNavigate: (destination: string) => void;
   onLogout: () => void;
 };
@@ -70,7 +70,7 @@ export default function BoardPage({ user, onNavigate, onLogout }: Props) {
   const currentUser = {
     id: user.id,
     fullName: user.fullName,
-    profilePicUrl: null,
+    profilePicUrl: user.profilePicUrl ?? null,
     email: "@" + user.email.split("@")[0],
   };
 

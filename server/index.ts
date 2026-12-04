@@ -4,6 +4,7 @@ import cors from "cors";
 import express from "express";
 import { prisma } from "../lib/prisma";
 import { workoutsRouter } from "./routes/workouts";
+import { profileRouter } from "./routes/profile";
 import { 
   SESSION_COOKIE,
   createSession,
@@ -27,6 +28,7 @@ app.use(
 app.use(express.json());
 app.use(cookieParser());
 app.use("/api/workouts", workoutsRouter);
+app.use("/api/profile", profileRouter);
 
 function setSessionCookie(
   res: express.Response,

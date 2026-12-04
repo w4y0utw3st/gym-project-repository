@@ -25,6 +25,7 @@ export function toPublicUser(user: {
   phoneNumber: string | null;
   profilePicUrl: string | null;
   createdAt: Date;
+  
 }): PublicUser {
   return {
     id: user.id,

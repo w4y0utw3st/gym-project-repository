@@ -1,5 +1,9 @@
-import { useState, type ReactNode } from "react"
+import { useCallback, useEffect, useState, type ReactNode } from "react"
 import "./home.css";
+import Avatar from "./Avatar";
+import CreatePostModal from "./CreatePostModal";
+import { fetchPosts, likePost, unlikePost, deletePost, joinWorkout, leaveWorkout, formatWhen, timeAgo, type Post, type FeedWorkout } from "./posts";
+import "./createpost.css";
 
 type IconName =
   | "home"
@@ -100,51 +104,6 @@ const stories = [
   { name: "Jordan", image: avatars.jordan },
 ]
 
-const posts = [
-  {
-    id: 1,
-    name: "Nia Thompson",
-    handle: "@niat",
-    avatar: avatars.nia,
-    time: "18 min",
-    image: "https://images.unsplash.com/photo-1722925541142-5db2668ca492?auto=format&fit=crop&w=1100&q=88",
-    imagePosition: "center 40%",
-    likes: 128,
-    comments: 14,
-    caption: "Leg day at the CoRec, come join Thursday 6pm!",
-    workout: true,
-    liked: true,
-  },
-  {
-    id: 2,
-    name: "Marcus Lee",
-    handle: "@marcuslifts",
-    avatar: avatars.marcus,
-    time: "1 hr",
-    image: "https://images.unsplash.com/photo-1517963879433-6ad2b056d712?auto=format&fit=crop&w=1100&q=88",
-    imagePosition: "center",
-    likes: 94,
-    comments: 8,
-    caption: "New bench PR. The 225 club is getting closer every week.",
-    workout: false,
-    liked: false,
-  },
-  {
-    id: 3,
-    name: "Theo Wilson",
-    handle: "@theow",
-    avatar: avatars.theo,
-    time: "3 hr",
-    image: "https://images.unsplash.com/photo-1605296867724-fa87a8ef53fd?auto=format&fit=crop&w=1100&q=88",
-    imagePosition: "center",
-    likes: 211,
-    comments: 19,
-    caption: "Pull day crew showed up. Same time next Saturday?",
-    workout: true,
-    liked: false,
-  },
-]
-
 const suggestions = [
   { id: 1, name: "Maya Chen", detail: "14 mutuals", image: avatars.maya },
   { id: 2, name: "Jordan Bell", detail: "Purdue '26", image: avatars.jordan },
@@ -156,12 +115,54 @@ export default function Home({
   onLogout,
   onNavigate,
 }: {
-  user: { id: string; fullName: string; email: string };
+  user: { id: string; fullName: string; email: string; profilePicUrl?: string | null };
   onLogout: () => void;
   onNavigate: (destination: string) => void;
 }) {
-  const [liked, setLiked] = useState<number[]>([1])
-  const [joined, setJoined] = useState<number[]>([])
+  const [posts, setPosts] = useState<Post[]>([])
+  const [feedLoading, setFeedLoading] = useState(true)
+  const [feedError, setFeedError] = useState<string | null>(null)
+  const [postOpen, setPostOpen] = useState(false)
+
+  const loadFeed = useCallback(async () => {
+    try {
+      setPosts(await fetchPosts())
+      setFeedError(null)
+    } catch (err) {
+      setFeedError(err instanceof Error ? err.message : "Could not load posts")
+    } finally {
+      setFeedLoading(false)
+    }
+  }, [])
+
+  useEffect(() => { void loadFeed() }, [loadFeed])
+
+  // Optimistic like: flip it on screen immediately, then tell the server; reload if it fails
+  async function toggleLike(post: Post) {
+    setPosts((items) => items.map((p) => p.id === post.id
+      ? { ...p, likedByMe: !p.likedByMe, likeCount: p.likeCount + (p.likedByMe ? -1 : 1) }
+      : p))
+    try {
+      await (post.likedByMe ? unlikePost(post.id) : likePost(post.id))
+    } catch {
+      void loadFeed()
+    }
+  }
+
+  async function toggleJoin(w: FeedWorkout) {
+    try {
+      await (w.joinedByMe ? leaveWorkout(w.id) : joinWorkout(w.id))
+    } catch (err) {
+      window.alert(err instanceof Error ? err.message : "Could not update your spot")
+    }
+    await loadFeed()
+  }
+
+  async function removePost(post: Post) {
+    if (!window.confirm("Delete this post?")) return
+    setPosts((items) => items.filter((p) => p.id !== post.id))
+    try { await deletePost(post.id) } catch { void loadFeed() }
+  }
   const [following, setFollowing] = useState<number[]>([])
 
   const handle = "@" + user.email.split("@")[0]
@@ -169,13 +170,13 @@ export default function Home({
   return (
     <div className="app-shell">
       <aside className="sidebar">
-        <img className="sidebar-avatar" src={avatars.ava} alt={user.fullName} />
+        <Avatar className="sidebar-avatar" name={user.fullName} url={user.profilePicUrl} />
 
         <nav className="main-nav" aria-label="Primary navigation">
           <button className="active" type="button"><Icon name="home" /><span>Home</span></button>
           <button type="button" onClick={() => onNavigate("board")}><Icon name="board" /><span>Board</span><b>B</b></button>
-          <button type="button" onClick={() => onNavigate("board")}><Icon name="plus" /><span>Create Workout</span></button>  
-          <button type="button"><Icon name="user" /><span>Profile</span></button>
+          <button type="button" onClick={() => onNavigate("create")}><Icon name="plus" /><span>Create Workout</span></button>  
+          <button type="button" onClick={() => onNavigate("profile")}><Icon name="user" /><span>Profile</span></button>
           <button type="button" onClick={onLogout}><Icon name="settings" /><span>Sign out</span></button>
         </nav>
 
@@ -189,16 +190,21 @@ export default function Home({
               <span className="eyebrow">PURDUE COREC</span>
               <h1>Home</h1>
             </div>
-            <button className="activity-button" type="button" aria-label="Activity">
+            <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+              <button className="new-post-button" type="button" onClick={() => setPostOpen(true)}>+ New post</button>
+              <button className="activity-button" type="button" aria-label="Activity">
               <Icon name="bolt" size={18} />
             </button>
+            </div>
           </div>
 
           <div className="stories" aria-label="Stories">
             {stories.map((story) => (
               <button className="story" type="button" key={story.name}>
                 <span className={`story-ring${story.own ? " own" : ""}`}>
-                  <img src={story.image} alt="" />
+                  {story.own
+                    ? <Avatar name={user.fullName} url={user.profilePicUrl} />
+                    : <img src={story.image} alt="" />}
                   {story.own && <i>+</i>}
                 </span>
                 <span>{story.name}</span>
@@ -206,55 +212,68 @@ export default function Home({
             ))}
           </div>
 
+          {feedError && <div className="feed-empty" role="alert">{feedError} <button type="button" onClick={() => void loadFeed()}>Retry</button></div>}
+          {!feedError && feedLoading && <div className="feed-empty">Loading posts...</div>}
+          {!feedError && !feedLoading && posts.length === 0 && (
+            <div className="feed-empty">No posts yet. Be the first to share your workout.</div>
+          )}
+
           <div className="post-list">
             {posts.map((post) => {
-              const isLiked = liked.includes(post.id)
-              const isJoined = joined.includes(post.id)
+              const mine = post.author.id === user.id
               return (
                 <article className="post-card" key={post.id}>
                   <header className="post-header">
-                    <img src={post.avatar} alt="" />
+                    <Avatar name={post.author.fullName} url={post.author.profilePicUrl} size={42} />
                     <div>
-                      <strong>{post.name}</strong>
-                      <span>{post.handle} · {post.time}</span>
+                      <strong>{post.author.fullName}</strong>
+                      <span>{post.author.handle} · {timeAgo(post.createdAt)}</span>
                     </div>
-                    <button type="button" aria-label={`More options for ${post.name}`}>
-                      <Icon name="more" size={20} />
-                    </button>
+                    {mine && (
+                      <button type="button" aria-label="Delete post" onClick={() => void removePost(post)}>
+                        <Icon name="more" size={20} />
+                      </button>
+                    )}
                   </header>
 
-                  <img
-                    className="post-image"
-                    src={post.image}
-                    alt={`${post.name} strength training at the gym`}
-                    style={{ objectPosition: post.imagePosition }}
-                  />
+                  {post.imageUrl && (
+                    <img className="post-image" src={post.imageUrl} alt={`Photo from ${post.author.fullName}`} />
+                  )}
+
+                  {post.workout && (
+                    <div className="post-workout">
+                      <div>
+                        <strong>{post.workout.title}</strong>
+                        <span>{formatWhen(post.workout.startsAt)} · {post.workout.location}</span>
+                        <span>{post.workout.capacity - post.workout.spotsLeft}/{post.workout.capacity} spots filled</span>
+                      </div>
+                      {post.workout.hosting ? (
+                        <button type="button" disabled>Hosting</button>
+                      ) : post.workout.joinedByMe ? (
+                        <button className="is-joined" type="button" onClick={() => void toggleJoin(post.workout!)}>Joined</button>
+                      ) : post.workout.spotsLeft <= 0 ? (
+                        <button type="button" disabled>Full</button>
+                      ) : (
+                        <button type="button" onClick={() => void toggleJoin(post.workout!)}>Join workout</button>
+                      )}
+                    </div>
+                  )}
 
                   <div className="post-content">
                     <div className="post-actions">
                       <button
-                        className={isLiked ? "liked" : ""}
+                        className={post.likedByMe ? "liked" : ""}
                         type="button"
-                        aria-label={isLiked ? "Unlike post" : "Like post"}
-                        onClick={() => setLiked((items) => isLiked ? items.filter((id) => id !== post.id) : [...items, post.id])}
+                        aria-label={post.likedByMe ? "Unlike post" : "Like post"}
+                        onClick={() => void toggleLike(post)}
                       >
-                        <Icon name="heart" filled={isLiked} />
+                        <Icon name="heart" filled={post.likedByMe} />
                       </button>
-                      <button type="button" aria-label={`View ${post.comments} comments`}><Icon name="comment" /></button>
+                      <button type="button" aria-label="Comments (coming soon)"><Icon name="comment" /></button>
                       <button type="button" aria-label="Share post"><Icon name="share" /></button>
-                      {post.workout && (
-                        <button
-                          className={`join-pill${isJoined ? " joined" : ""}`}
-                          type="button"
-                          onClick={() => setJoined((items) => isJoined ? items.filter((id) => id !== post.id) : [...items, post.id])}
-                        >
-                          {isJoined ? "Joined" : "Join workout"}
-                        </button>
-                      )}
                     </div>
-                    <strong className="like-count">{post.likes + (isLiked ? 1 : 0)} likes</strong>
-                    <p><strong>{post.handle}</strong> {post.caption}</p>
-                    <button className="comments-link" type="button">View all {post.comments} comments</button>
+                    <strong className="like-count">{post.likeCount} {post.likeCount === 1 ? "like" : "likes"}</strong>
+                    {post.caption && <p><strong>{post.author.handle}</strong> {post.caption}</p>}
                   </div>
                 </article>
               )
@@ -264,9 +283,9 @@ export default function Home({
 
         <aside className="suggestions" aria-label="Suggested people">
           <div className="mini-profile">
-            <img src={avatars.ava} alt="" />
+            <Avatar name={user.fullName} url={user.profilePicUrl} size={48} />
             <div><strong>{user.fullName}</strong><span>{handle}</span></div>
-            <button type="button">View</button>
+            <button type="button" onClick={() => onNavigate("profile")}>View</button>
           </div>
 
           <div className="suggestion-card">
@@ -292,9 +311,13 @@ export default function Home({
           <p className="legal">ABOUT · HELP · PRIVACY · TERMS<br />© 2025 CO-LIFT</p>
         </aside>
       </main>
+
+      {postOpen && (
+        <CreatePostModal
+          onClose={() => setPostOpen(false)}
+          onCreated={(post) => setPosts((items) => [post, ...items])}
+        />
+      )}
     </div>
   )
 }
-
-
-

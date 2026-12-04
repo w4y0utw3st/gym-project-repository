@@ -22,6 +22,8 @@ model User {
   followers Follow[] @relation("Followers")
   following Follow[] @relation("Following")
   sessions  Session[]
+  posts     Post[]     @relation("AuthoredPosts")
+  postLikes PostLike[] @relation("PostLikes") 
   
   hostedWorkouts Workout[]            @relation("HostedWorkouts")
   joinedWorkouts WorkoutParticipant[] @relation("JoinedWorkouts")
@@ -77,12 +79,14 @@ model Workout {
   capacity    Int
   description String?
   createdAt   DateTime    @default(now())
+  posts       Post[]
 
   host         User                 @relation("HostedWorkouts", fields: [hostId], references: [id], onDelete: Cascade)
   participants WorkoutParticipant[]
 
   @@index([startsAt])
   @@map("workouts")
+  
 }
 
 model WorkoutParticipant {
@@ -97,3 +101,35 @@ model WorkoutParticipant {
   @@index([userId])
   @@map("workout_participants")
 }
+
+// ADD these two models anywhere in prisma/schema.prisma
+model Post {
+  id        String   @id @default(uuid()) @db.Uuid
+  authorId  String   @db.Uuid
+  author    User     @relation("AuthoredPosts", fields: [authorId], references: [id], onDelete: Cascade)
+  caption   String   @default("")
+  imageUrl  String?
+  workoutId String?  @db.Uuid
+  workout   Workout? @relation(fields: [workoutId], references: [id], onDelete: SetNull)
+  likes     PostLike[]
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+  @@map("posts")
+}
+
+model PostLike {
+  postId    String   @db.Uuid
+  userId    String   @db.Uuid
+  post      Post     @relation(fields: [postId], references: [id], onDelete: Cascade)
+  user      User     @relation("PostLikes", fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@id([postId, userId])
+  @@map("post_likes")
+}
+
+// ALSO add one line inside each existing model:
+//   model User    { ...  posts     Post[]     @relation("AuthoredPosts")
+//                        postLikes PostLike[] @relation("PostLikes") }
+//   model Workout { ...  posts     Post[] }

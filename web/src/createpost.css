@@ -1,0 +1,45 @@
+/* Base styles for the New Post popup. Everything is prefixed cp- so nothing leaks. */
+.cp-backdrop { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 20px; background: rgba(5, 7, 5, 0.72); backdrop-filter: blur(4px); font-family: Manrope, ui-sans-serif, system-ui, sans-serif; }
+.cp-modal { width: min(520px, 100%); max-height: 92vh; overflow-y: auto; border: 1px solid #2e3328; border-radius: 16px; background: #171a14; color: #f2f4ee; padding: 24px; box-shadow: 0 30px 80px rgba(0, 0, 0, 0.5); }
+.cp-modal * { box-sizing: border-box; }
+.cp-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; }
+.cp-head h2 { margin: 0; font-size: 20px; font-weight: 800; letter-spacing: -0.4px; }
+.cp-modal button { font: inherit; cursor: pointer; border: 0; }
+.cp-modal button:disabled { cursor: default; opacity: 0.5; }
+.cp-close { width: 34px; height: 34px; border-radius: 50%; background: transparent; color: #aab1a0; font-size: 24px; line-height: 1; padding: 0; }
+.cp-close:hover { background: #20241c; color: #fff; }
+.cp-drop { display: grid; place-items: center; width: 100%; aspect-ratio: 4 / 3; overflow: hidden; border: 1.5px dashed #3a4034 !important; border-radius: 12px; background: #11140f; color: #aab1a0; font-size: 14px; font-weight: 700; padding: 0; }
+.cp-drop:hover:not(:disabled) { border-color: #c8ff4d !important; color: #c8ff4d; }
+.cp-drop img { width: 100%; height: 100%; object-fit: cover; }
+.cp-link { margin-top: 8px; background: transparent; color: #aab1a0; font-size: 12px; font-weight: 700; padding: 4px 0; text-decoration: underline; }
+.cp-label { display: block; margin: 18px 0 8px; color: #858d7f; font-size: 10px; font-weight: 800; letter-spacing: 1.3px; }
+.cp-caption { position: relative; }
+.cp-caption textarea { display: block; width: 100%; height: 110px; resize: vertical; border: 1px solid #2e3328; border-radius: 11px; outline: none; background: #11140f; color: #f2f4ee; caret-color: #c8ff4d; font: inherit; font-size: 14px; line-height: 1.5; padding: 12px 14px 28px; }
+.cp-caption textarea:focus { border-color: rgba(200, 255, 77, 0.68); box-shadow: 0 0 0 3px rgba(200, 255, 77, 0.08); }
+.cp-caption span { position: absolute; right: 12px; bottom: 9px; color: #6f7669; font-size: 11px; pointer-events: none; }
+.cp-error { min-height: 20px; margin-top: 10px; color: #f2a697; font-size: 12px; font-weight: 700; }
+.cp-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 8px; }
+.cp-primary, .cp-secondary { min-height: 40px; border-radius: 999px; padding: 0 22px; font-size: 13px; font-weight: 800; }
+.cp-primary { background: #c8ff4d; color: #161914; }
+.cp-primary:hover:not(:disabled) { background: #d2ff6c; }
+.cp-secondary { border: 1px solid #3a4034 !important; background: transparent; color: #d7dbd2; }
+.cp-secondary:hover:not(:disabled) { background: #1d211a; }
+
+/* "New post" button that sits in the Home feed heading */
+.app-shell .new-post-button { display: inline-flex; align-items: center; gap: 6px; min-height: 38px; border: 0; border-radius: 999px; background: #c8ff4d; color: #161914; padding: 0 18px; font: inherit; font-size: 13px; font-weight: 800; cursor: pointer; }
+.app-shell .new-post-button:hover { background: #d2ff6c; }
+.app-shell .feed-empty { padding: 48px 20px; border: 1px dashed #2e3328; border-radius: 14px; color: #aab1a0; text-align: center; font-size: 14px; }
+
+/* workout attach picker in the popup */
+.cp-hint { margin-left: 6px; color: #6f7669; font-weight: 600; letter-spacing: 0; }
+.cp-select { width: 100%; height: 44px; border: 1px solid #2e3328; border-radius: 11px; background: #11140f; color: #f2f4ee; font: inherit; font-size: 14px; padding: 0 12px; }
+.cp-select:focus { outline: none; border-color: rgba(200, 255, 77, 0.68); }
+
+/* workout block inside a feed post */
+.app-shell .post-workout { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin: 14px 16px 0; padding: 14px 16px; border: 1px solid #2e3328; border-radius: 12px; background: #11140f; }
+.app-shell .post-workout div { display: grid; gap: 3px; min-width: 0; }
+.app-shell .post-workout strong { font-size: 15px; }
+.app-shell .post-workout span { color: #aab1a0; font-size: 12px; }
+.app-shell .post-workout button { flex-shrink: 0; min-height: 36px; border: 0; border-radius: 999px; background: #c8ff4d; color: #161914; padding: 0 18px; font: inherit; font-size: 12px; font-weight: 800; cursor: pointer; }
+.app-shell .post-workout button:disabled { background: #2a2f25; color: #858d7f; cursor: default; }
+.app-shell .post-workout button.is-joined { background: transparent; border: 1px solid #c8ff4d; color: #c8ff4d; }
